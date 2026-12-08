@@ -199,6 +199,8 @@ details.acc>summary small{display:block;font-weight:400;font-size:13px;color:var
 .check li{list-style:none;margin-left:-20px}
 .check li::before{content:"☐ ";color:var(--accent)}
 @media (max-width:420px){.seg button{font-size:12.5px;padding:8px 2px}.tab{font-size:11.5px}}
+.upd{border:1px solid var(--rule);background:var(--accent-bg);color:var(--accent);border-radius:999px;padding:7px 13px;font-weight:600;font-size:13.5px;min-height:36px}
+.upd[disabled]{opacity:.6}
 </style>
 </head>
 <body>
@@ -206,7 +208,7 @@ details.acc>summary small{display:block;font-weight:400;font-size:13px;color:var
 
 <header class="top"><div class="wrap topin">
   <div class="logo"><span class="tacc" aria-hidden="true"><span class="d">D</span><span class="a">A</span></span>Mastrino</div>
-  <div class="sub">Partita doppia e bilancio<br>ripasso per la verifica</div>
+  <button class="upd" id="upd" type="button" aria-label="Scarica l’ultima versione dell’app">↻ Aggiorna</button>
 </div></header>
 <main id="main" class="wrap"></main>
 <nav class="tabs" aria-label="Sezioni"><div class="tabsin">
@@ -269,6 +271,14 @@ var A={
  debPrev:{n:'Debiti v/istituti previdenziali',t:'F',sp:'SP',pass:1,code:'D.13',voce:'Debiti verso istituti di previdenza e di sicurezza sociale',g:'Personale e TFR'},
  erario:{n:'Erario c/ritenute da versare',t:'F',sp:'SP',pass:1,code:'D.12',voce:'Debiti tributari',g:'Personale e TFR'},
  personale:{n:'Personale c/retribuzioni',t:'F',sp:'SP',pass:1,code:'D.14',voce:'Altri debiti',g:'Personale e TFR'},
+ rimMat:{n:'Materie prime (rimanenze)',t:'E',sp:'SP',code:'C.I.1',voce:'Materie prime, sussidiarie e di consumo',g:'Altri conti utili'},
+ ritSub:{n:'Ritenute subite',t:'F',sp:'SP',code:'C.II.5-bis',voce:'Crediti tributari',g:'Altri conti utili'},
+ fattRic:{n:'Fornitori c/fatture da ricevere',t:'F',sp:'SP',pass:1,code:'D.7',voce:'Debiti verso fornitori',g:'Crediti e debiti'},
+ erarioIva:{n:'Debiti v/Erario c/IVA',t:'F',sp:'SP',pass:1,code:'D.12',voce:'Debiti tributari',g:'Acquisti e vendite'},
+ riservaStat:{n:'Riserva statutaria',t:'E',sp:'SP',pass:1,code:'A.V',voce:'Riserve statutarie',g:'Soci e patrimonio netto'},
+ ammImm:{n:'Ammortamento brevetti',t:'E',sp:'CE',code:'B.10.a',voce:'Ammortamento delle immobilizzazioni immateriali',g:'Beni strumentali'},
+ energia:{n:'Costi per energia elettrica',t:'E',sp:'CE',code:'B.7',voce:'Costi per servizi',g:'Altri conti utili'},
+ imposte:{n:'Imposte dell’esercizio',t:'E',sp:'CE',code:'20',voce:'Imposte sul reddito dell’esercizio',g:'Altri conti utili'},
  credPrev:{n:'Crediti v/istituti previdenziali',t:'F',sp:'SP',code:'C.II.5-quater',voce:'Crediti verso altri',note:'Indennità di malattia anticipate in busta paga per conto dell’INPS: si recuperano scalandole dai contributi nell’F24.',g:'Personale e TFR'},
  personaleLiq:{n:'Personale c/liquidazioni',t:'F',sp:'SP',pass:1,code:'D.14',voce:'Altri debiti',g:'Personale e TFR'},
  azionisti:{n:'Azionisti c/sottoscrizione',t:'F',sp:'SP',code:'A',voce:'Crediti verso soci per versamenti ancora dovuti',note:'Capitale sottoscritto ma non ancora versato.',g:'Soci e patrimonio netto'},
@@ -452,7 +462,7 @@ var TEO=[
  {q:'Nel CE, cosa rappresenta la differenza A − B?',a:'Il risultato della gestione caratteristica (differenza tra valore e costi della produzione)',w:['L’utile d’esercizio','Il risultato finanziario','Il patrimonio netto'],x:'Dopo vengono C (finanziaria), D (rettifiche finanziarie), imposte (20) e utile (21).'},
  {q:'Un brevetto acquistato si colloca in…',a:'SP attivo B.I.3, tra le immobilizzazioni immateriali',w:['SP attivo B.II.4, Altri beni','CE B.7, Costi per servizi','SP attivo C.III.6, Altri titoli'],x:'B.I immateriali, B.II materiali, B.III finanziarie.'}
 ];
-var QT={mix:'Misto',coll:'Collocazione',var:'Dare/Avere + variazione',tipo:'F o E',calc:'Calcoli',teo:'Teoria bilancio'};
+var QT={mix:'Misto',teo:'Tutta la teoria',calc:'Calcoli',coll:'Collocazione',var:'Dare/Avere + variazione',tipo:'F o E'};
 function qColl(){var keys=Object.keys(A);var k=pick(keys);var right=collFull(k);var pool=shuffle(keys.filter(function(x){return collFull(x)!==right}));var w=[];
  pool.forEach(function(x){var l=collFull(x);if(w.length<3&&w.indexOf(l)<0)w.push(l)});
  // distrattore vicino: stesso codice nell'altra sezione o stessa lettera
@@ -479,8 +489,91 @@ function qCalc(){var t=pick(['iva','amm','plus','netto','tfr','fondo','tot']);va
   o=[{t:E(r2(I-Fo)),ok:1},{t:E(I)},{t:E(Fo)},{t:E(r2(I+Fo))}];x='Prima si usa il fondo; la parte scoperta è la perdita.'}
  if(!uniq(o))return qCalc();return{q:q,o:shuffle(o),x:x}}
 function qTeo(){var t=pick(TEO);return{q:t.q,o:shuffle([{t:t.a,ok:1}].concat(t.w.map(function(w){return{t:w}}))),x:t.x}}
-function genQ(type){if(type==='mix')type=pick(['coll','coll','var','var','var','tipo','calc','calc','teo','teo']);
- return({coll:qColl,tipo:qTipo,var:qVar,calc:qCalc,teo:qTeo})[type]()}
+var TEO2=[
+ {c:'pd',q:'Cosa indica la sigla VEN?',a:'Variazione economica negativa: un costo, registrato in Dare',w:['Variazione finanziaria negativa: escono soldi','Variazione economica neutra','Vendita netta del periodo'],x:'VEN e VFA vanno in Dare; VEP e VFP in Avere.'},
+ {c:'pd',q:'Un conto finanziario registrato in Avere genera…',a:'una VFP',w:['una VFA','una VEN','una VEP'],x:'Finanziario: Dare VFA, Avere VFP.'},
+ {c:'pd',q:'Quale coppia di variazioni va sempre in Dare?',a:'VFA e VEN',w:['VFA e VEP','VFP e VEN','VFP e VEP'],x:'In Avere vanno VFP e VEP.'},
+ {c:'pd',q:'Perché l’IVA pagata sugli acquisti è un credito?',a:'Perché si scala dall’IVA che devi allo Stato sulle vendite',w:['Perché il fornitore te la restituisce','Perché diventa costo con l’ammortamento','Perché la paga il cliente finale'],x:'Liquidazione: IVA a debito − IVA a credito = quanto versi.'},
+ {c:'pd',q:'Che differenza c’è tra libro giornale e mastrini?',a:'Il giornale registra tutto in ordine di data; i mastrini raccolgono i movimenti conto per conto',w:['Sono la stessa cosa con nomi diversi','Il giornale contiene solo i costi, i mastrini solo i ricavi','I mastrini si fanno solo a fine anno per il bilancio'],x:'In verifica: giornale con data, conti, Dare, Avere, variazione.'},
+ {c:'pd',q:'Nel metodo del prof, i conti del patrimonio netto (capitale, riserve) sono…',a:'Economici',w:['Finanziari','Né finanziari né economici','Finanziari se positivi, economici se negativi'],x:'Capitale sociale in Avere = VEP.'},
+ {c:'reg',q:'Vendi merci per 10.000 + IVA 22%. Quanto va in Merci c/vendite?',a:'10.000',w:['12.200','2.200','7.800'],x:'Il ricavo è l’imponibile. I 2.200 vanno in IVA a nostro debito, i 12.200 in Crediti v/clienti.'},
+ {c:'reg',q:'Paghi un fornitore con bonifico. Quali conti?',a:'Debiti v/fornitori in Dare, Banca c/c in Avere',w:['Banca c/c in Dare, Debiti v/fornitori in Avere','Merci c/acquisti in Dare, Banca c/c in Avere','Debiti v/fornitori in Avere, Cassa in Dare'],x:'Il debito si chiude (VFA), i soldi escono (VFP). Nessun costo nuovo.'},
+ {c:'reg',q:'Il cliente salda una fattura con una cambiale. Cosa succede?',a:'Il credito cambia forma: Cambiali attive D, Crediti v/clienti A',w:['Nasce un nuovo ricavo','Nasce un debito cambiario','Si registra una perdita su crediti'],x:'Sono due conti finanziari: VFA e VFP.'},
+ {c:'reg',q:'Cos’è una cambiale passiva?',a:'Una promessa di pagamento firmata da te: un debito',w:['Una cambiale ricevuta da un cliente','Una cambiale scaduta e non pagata','Un assegno emesso'],x:'Nello SP va in D.8, debiti rappresentati da titoli di credito.'},
+ {c:'reg',q:'“Pagamento con bonifico a 60 giorni data fattura”: quante scritture?',a:'Due: la fattura alla sua data e il bonifico 60 giorni dopo',w:['Una sola, alla data della fattura','Una sola, alla data del bonifico','Tre: fattura, IVA e bonifico'],x:'Fattura e regolamento sono due momenti diversi.'},
+ {c:'reg',q:'Paghi il fornitore girandogli una cambiale ricevuta da un cliente. Quale conto va in Avere?',a:'Cambiali attive',w:['Cambiali passive','Crediti v/clienti','Banca c/c'],x:'La cambiale esce dal tuo portafoglio. Debiti v/fornitori va in Dare.'},
+ {c:'reg',q:'Acquisto di merci per 48.000 + IVA 22%. Debito verso il fornitore?',a:'58.560',w:['48.000','10.560','57.600'],x:'48.000 × 1,22 = 58.560.'},
+ {c:'ben',q:'Variazione dell’acquisto di un macchinario, nel metodo del prof?',a:'VEN',w:['VFA','VFP','VEP'],x:'È un costo pluriennale: economico, in Dare.'},
+ {c:'ben',q:'Perché il macchinario non entra tutto nel CE dell’anno in cui lo compri?',a:'Perché è un costo pluriennale: ogni anno passa nel CE solo la quota di ammortamento',w:['Perché è un credito','Perché lo paga il fornitore','Perché va nel patrimonio netto'],x:'Il resto resta nello SP tra le immobilizzazioni.'},
+ {c:'ben',q:'Scrittura dell’ammortamento a fine anno?',a:'Ammortamento D (VEN) / Fondo ammortamento A (VEP)',w:['Fondo ammortamento D / Ammortamento A','Ammortamento D / Banca c/c A','Macchinari D / Fondo ammortamento A'],x:'Il fondo rettifica il costo: evita di contarlo due volte.'},
+ {c:'ben',q:'Costo 20.000, fondo al 1/1 19.000, aliquota 15%. Quota dell’anno?',a:'1.000',w:['3.000','2.850','0'],x:'15% farebbe 3.000, ma al fondo mancano solo 1.000 per arrivare al costo.'},
+ {c:'ben',q:'Un bene comprato durante l’anno, per la regola fiscale, il primo anno si ammortizza…',a:'a metà aliquota',w:['ad aliquota doppia','non si ammortizza','con aliquota piena e basta'],x:'In verifica controlla cosa usa il prof e scrivi l’ipotesi.'},
+ {c:'ben',q:'Dove va nel CE l’ammortamento dei brevetti?',a:'B.10.a',w:['B.10.b','B.14','B.7'],x:'Immateriali B.10.a, materiali B.10.b.'},
+ {c:'ben',q:'Costo storico 135.000, fondo 30.000, aliquota 12%. Valore netto a fine anno?',a:'88.800',w:['105.000','118.800','16.200'],x:'Quota 16.200; netto = 135.000 − 30.000 − 16.200.'},
+ {c:'cred',q:'Il cliente non paga alla scadenza. Prima scrittura?',a:'Crediti insoluti D / Crediti v/clienti A',w:['Perdite su crediti D / Crediti v/clienti A','Fondo svalutazione crediti D / Crediti v/clienti A','Nessuna scrittura finché non paga'],x:'È un giroconto: il credito c’è ancora.'},
+ {c:'cred',q:'Interessi su 26.840 al 4% annuo per 2 mesi?',a:'178,93',w:['134,20','1.073,60','89,47'],x:'26.840 × 4 × 2 ÷ 1.200. 134,20 è l’errore di chi somma 2 + 4.'},
+ {c:'cred',q:'Insoluto saldato con cambiale comprensiva di interessi. Scrittura?',a:'Cambiali attive D / Crediti insoluti A / Interessi attivi A',w:['Cambiali attive D / Crediti insoluti A / Interessi passivi A','Crediti insoluti D / Cambiali attive A','Cambiali passive A / Interessi attivi D'],x:'Gli interessi sono un ricavo: Avere, VEP.'},
+ {c:'cred',q:'Credito perso 24.400, fondo svalutazione 5.800. Quanto va in Perdite su crediti?',a:'18.600',w:['24.400','5.800','30.200'],x:'Il fondo copre fino a dove arriva; solo l’eccedenza è perdita.'},
+ {c:'cred',q:'Nel metodo del prof, il fondo svalutazione crediti è…',a:'Un conto economico di rettifica: in Avere VEP',w:['Un conto finanziario: in Avere VFP','Un debito verso i clienti','Una riserva del patrimonio netto'],x:'Come il fondo ammortamento: rettifica un valore, e nello SP si sottrae.'},
+ {c:'cred',q:'Perché esiste il fondo svalutazione crediti?',a:'Per registrare nell’anno giusto il costo dei crediti che probabilmente non incasserai',w:['Per pagare i debiti verso i clienti','Per tenere da parte soldi in banca','Per ridurre l’IVA a debito'],x:'Quando poi il credito si perde davvero, il costo è già stato contato.'},
+ {c:'cred',q:'Formula degli interessi con i giorni invece dei mesi?',a:'C × tasso × giorni ÷ 36.500',w:['C × tasso × giorni ÷ 1.200','C × tasso × giorni ÷ 365','C × tasso ÷ giorni'],x:'Con i mesi: ÷ 1.200.'},
+ {c:'cred',q:'Metà di un credito insoluto di 48.800 viene mandata a perdita (senza fondo). Cosa resta in Crediti insoluti?',a:'24.400',w:['0','48.800','40.000'],x:'Perdite su crediti D 24.400 / Crediti insoluti A 24.400. L’altra metà resta.'},
+ {c:'pers',q:'Lordo 28.000, malattia 3.000, contributi dipendente 2.400, IRPEF 2.850. Netto?',a:'25.750',w:['22.750','31.000','20.750'],x:'28.000 + 3.000 − 2.400 − 2.850.'},
+ {c:'pers',q:'Indennità di malattia anticipata per conto dell’INPS: dove si registra?',a:'Crediti v/istituti previdenziali, in Dare',w:['Salari e stipendi, in Dare','Oneri sociali, in Dare','Debiti v/istituti previdenziali, in Avere'],x:'Non è un costo: la recuperi nell’F24.'},
+ {c:'pers',q:'Quale conto riceve in Avere il netto da pagare ai dipendenti?',a:'Personale c/retribuzioni',w:['Salari e stipendi','Oneri sociali','Banca c/c'],x:'È un debito (D.14), che chiudi quando paghi.'},
+ {c:'pers',q:'Retribuzioni annue 205.000. Quota TFR dell’anno?',a:'15.185,19',w:['205.000,00','17.083,33','15.769,23'],x:'205.000 ÷ 13,5.'},
+ {c:'pers',q:'Inflazione ISTAT 3,3%. Coefficiente di rivalutazione del TFR?',a:'3,975%',w:['3,3%','4,8%','2,475%'],x:'1,5% + 75% × 3,3% = 1,5 + 2,475.'},
+ {c:'pers',q:'Su cosa si calcola la rivalutazione del TFR?',a:'Sul fondo TFR a inizio anno',w:['Sulla quota dell’anno','Sulle retribuzioni annue','Sul fondo a fine anno'],x:'34.150 × 3,975% = 1.357,46.'},
+ {c:'pers',q:'Rivalutazione 1.357,46. Imposta sostitutiva?',a:'230,77',w:['2.812,23','135,75','312,22'],x:'17% della sola rivalutazione.'},
+ {c:'pers',q:'Scrittura dell’imposta sostitutiva sul TFR?',a:'Debiti per TFR D / Erario c/ritenute A',w:['TFR D / Erario c/ritenute A','Erario c/ritenute D / Debiti per TFR A','Debiti per TFR D / Banca c/c A'],x:'L’azienda la trattiene dal fondo e la deve allo Stato.'},
+ {c:'pers',q:'Entro quando si versano contributi e ritenute con l’F24?',a:'Il 16 del mese successivo',w:['Il 31 dicembre','Il giorno stesso dello stipendio','Il 1° del mese successivo'],x:'Debiti v/istituti previdenziali e Erario c/ritenute in Dare, Banca in Avere.'},
+ {c:'pers',q:'Accantonamento TFR = quota 15.185,19 + rivalutazione 1.357,46. Totale in CE B.9.c?',a:'16.542,65',w:['15.185,19','16.311,88','220.185,19'],x:'L’imposta sostitutiva non riduce il costo: riduce il fondo.'},
+ {c:'sp',q:'Dove va “Fornitori c/fatture da ricevere”?',a:'D.7 Debiti verso fornitori',w:['D.14 Altri debiti','E Ratei e risconti','C.II.1 Crediti verso clienti'],x:'Si somma ai debiti v/fornitori.'},
+ {c:'sp',q:'Dove vanno le ritenute subite?',a:'C.II.5-bis Crediti tributari',w:['D.12 Debiti tributari','C.IV Disponibilità liquide','A Crediti verso soci'],x:'Sono imposte già pagate in anticipo: un credito verso l’Erario.'},
+ {c:'sp',q:'Dove va “Debiti v/Erario c/IVA”?',a:'D.12 Debiti tributari',w:['C.II.5-bis Crediti tributari','D.13 Istituti di previdenza','D.14 Altri debiti'],x:'Insieme a Erario c/ritenute operate.'},
+ {c:'sp',q:'Dove vanno i ratei e risconti passivi?',a:'E del passivo',w:['D del passivo','D dell’attivo','B del passivo'],x:'Quelli attivi vanno in D dell’attivo.'},
+ {c:'sp',q:'Dove va la riserva statutaria?',a:'A.V del passivo',w:['A.IV','A.VII','B del passivo'],x:'A.IV è la riserva legale.'},
+ {c:'sp',q:'Materie prime e materie di consumo in magazzino?',a:'C.I.1',w:['C.I.4','B.II.4','B.6'],x:'Prodotti finiti e merci invece in C.I.4.'},
+ {c:'sp',q:'Automezzi, mobili e macchine d’ufficio?',a:'B.II.4 Altri beni',w:['B.II.2 Impianti e macchinario','B.II.3 Attrezzature','C.I.4 Prodotti finiti'],x:'Si sommano i valori netti di tutti e tre.'},
+ {c:'sp',q:'Totale attivo 716.590, passivo senza utile 739.535. Risultato?',a:'Perdita di 22.945',w:['Utile di 22.945','Lo SP è sbagliato: deve quadrare senza utile','Utile di 739.535'],x:'Attivo − passivo = −22.945: la scrivi con il meno in A.IX.'},
+ {c:'sp',q:'Crediti v/clienti 148.600, fondo svalutazione 5.800, fondo rischi su crediti 6.420. Valore in C.II.1?',a:'136.380',w:['148.600','142.800','160.820'],x:'Tutti e due i fondi si sottraggono.'},
+ {c:'sp',q:'Dove va il fondo rischi su crediti?',a:'Si sottrae dai crediti in C.II.1',w:['Passivo B, fondi per rischi e oneri','Passivo D.14','CE B.12'],x:'Il nome inganna: è una rettifica dei crediti.'},
+ {c:'ce',q:'Rimanenze iniziali materie 20.000, finali 26.000. B.11?',a:'−6.000',w:['+6.000','26.000','46.000'],x:'Iniziali − finali. Magazzino cresciuto = costi più bassi.'},
+ {c:'ce',q:'Rimanenze prodotti: iniziali 58.000, finali 42.000. A.2?',a:'−16.000',w:['+16.000','42.000','100.000'],x:'Finali − iniziali.'},
+ {c:'ce',q:'Dove va il costo dell’energia elettrica?',a:'B.7 Servizi',w:['B.6 Materie prime','B.8 Godimento beni di terzi','B.14 Oneri diversi'],x:'Anche trasporti, consulenze, pubblicità.'},
+ {c:'ce',q:'Dove vanno le minusvalenze?',a:'B.14 Oneri diversi di gestione',w:['A.5 Altri ricavi','C.17 Oneri finanziari','E Oneri straordinari'],x:'La sezione E non esiste più dal 2016.'},
+ {c:'ce',q:'Interessi attivi da clienti nel CE?',a:'C.16',w:['A.5','A.1','C.17'],x:'Proventi finanziari.'},
+ {c:'ce',q:'Dove vanno le imposte sul reddito?',a:'Voce 20, dopo il risultato prima delle imposte',w:['B.14','C.17','Nello SP, D.12'],x:'Il debito per le imposte va nello SP, il costo nel CE alla voce 20.'},
+ {c:'ce',q:'L’utile calcolato nel CE dove finisce?',a:'Nello SP, passivo A.IX',w:['Nello SP, D.12','Nello SP, A.I Capitale','Nell’attivo, C.IV'],x:'È il collegamento tra CE e SP.'},
+ {c:'ce',q:'Svalutazione crediti nel CE?',a:'B.10.d',w:['B.14','B.12','A.5'],x:'Le perdite su crediti invece in B.14.'},
+ {c:'va',q:'Cosa si sottrae dal valore della produzione per ottenere il valore aggiunto?',a:'I costi esterni: B.6, B.7, B.8, B.11, B.14',w:['Tutti i costi della produzione','Il personale e gli ammortamenti','Solo gli acquisti di merci'],x:'Personale e ammortamenti si tolgono dopo.'},
+ {c:'va',q:'Valore aggiunto − costo del personale = ?',a:'Margine operativo lordo (MOL)',w:['Risultato operativo','Utile dell’esercizio','Valore della produzione'],x:'Poi MOL − ammortamenti = risultato operativo.'},
+ {c:'va',q:'MOL − ammortamenti e svalutazioni = ?',a:'Risultato operativo, uguale ad A − B',w:['Valore aggiunto','Utile dell’esercizio','Risultato prima delle imposte'],x:'È il controllo per vedere se il prospetto torna.'},
+ {c:'va',q:'A = 504.000, costi esterni 228.000. Valore aggiunto?',a:'276.000',w:['732.000','228.000','138.600'],x:'504.000 − 228.000.'},
+ {c:'va',q:'Il valore aggiunto serve a remunerare…',a:'Lavoratori, finanziatori, Stato e soci (oltre a coprire gli ammortamenti)',w:['Solo i soci','Solo i fornitori','Solo lo Stato'],x:'È la ricchezza creata dall’azienda e distribuita.'},
+ {c:'va',q:'Nota integrativa: netto al 1/1 87.000, acquisti 18.000, ammortamento 16.200. Netto al 31/12?',a:'88.800',w:['46.200','105.000','121.200'],x:'87.000 + 18.000 − 16.200. 46.200 è l’errore di chi sottrae il residuo.'},
+ {c:'va',q:'Fondo TFR al 1/1 34.150, accantonamento 16.542,65, imposta 230,77. Fondo al 31/12?',a:'50.461,88',w:['50.692,65','16.311,88','34.380,77'],x:'34.150 + 16.542,65 − 230,77.'},
+ {c:'va',q:'Un macchinario: dove compare nel bilancio?',a:'SP (valore netto), CE (ammortamento) e nota integrativa (movimenti)',w:['Solo nello SP','Solo nel CE','SP e relazione sulla gestione'],x:'È il collegamento che il prof chiede.'}
+];
+TEO=TEO.concat(TEO2);
+var QTC={t_pd:'Partita doppia',t_reg:'Fatture e pagamenti',t_ben:'Beni strumentali',t_cred:'Crediti',t_pers:'Personale e TFR',t_sp:'Stato patrimoniale',t_ce:'Conto economico',t_va:'VA e nota integrativa',t_bil:'Codice civile'};
+function teoPick(c){var k=c||'all';S.qdk=S.qdk||{};if(!S.qdk[k]||!S.qdk[k].length)S.qdk[k]=shuffle(TEO.map(function(_,i){return i}).filter(function(i){return !c||(TEO[i].c||'bil')===c}));return TEO[S.qdk[k].pop()]}
+function qTeoC(c){var t=teoPick(c);return{q:t.q,o:shuffle([{t:t.a,ok:1}].concat(t.w.map(function(w){return{t:w}}))),x:t.x,c:t.c||'bil'}}
+function qCalc2(){var t=pick(['int','coef','riv','imp','b11','va','ni','quotaFin','credNet','stipMal']);var q,o,x;
+ if(t==='int'){var C=r2(R(5000,40000,100)*1.22),p=pick([3,4,5,6,8]),m=pick([1,2,3,4,6]),I=r2(C*p*m/1200);q='Interessi su '+E(C)+' al '+p+'% annuo per '+m+' mesi?';o=[{t:E(I),ok:1},{t:E(r2(C*(p+m)/1200))},{t:E(r2(C*p*m/100))},{t:E(r2(C*p/1200))}];x='C × tasso × mesi ÷ 1.200.'}
+ if(t==='coef'){var i=pick([1.2,1.6,2,2.4,3.3,5.4]);var c=1.5+.75*i;q='ISTAT '+String(i).replace('.',',')+'%. Coefficiente di rivalutazione del TFR?';o=[{t:pct(c),ok:1},{t:pct(i)},{t:pct(.75*i)},{t:pct(1.5+i)}];x='1,5% + 75% dell’ISTAT.'}
+ if(t==='riv'){var F=R(20000,120000,50),i2=pick([1.2,2,2.4,3.3]),c2=1.5+.75*i2;q='Fondo TFR al 1/1 '+E(F)+', coefficiente '+pct(c2)+'. Rivalutazione?';o=[{t:E(r2(F*c2/100)),ok:1},{t:E(r2(F*i2/100))},{t:E(r2(F*c2/1000))},{t:E(r2(F/13.5))}];x='Fondo al 1/1 × coefficiente.'}
+ if(t==='imp'){var rv=r2(R(300,3000,1)+Math.random());q='Rivalutazione del TFR '+E(rv)+'. Imposta sostitutiva?';o=[{t:E(r2(rv*.17)),ok:1},{t:E(r2(rv*.23))},{t:E(r2(rv*.83))},{t:E(r2(rv*.017))}];x='17% della sola rivalutazione.'}
+ if(t==='b11'){var mi=R(10000,60000,1000),mf=R(10000,60000,1000);if(mi===mf)mf+=2000;q='Rimanenze di materie: iniziali '+E(mi)+', finali '+E(mf)+'. Voce B.11?';o=[{t:E(mi-mf),ok:1},{t:E(mf-mi)},{t:E(mi+mf)},{t:E(mf)}];x='Iniziali − finali.'}
+ if(t==='va'){var A_=R(300000,900000,1000),es=Math.round(A_*(.4+Math.random()*.2)/1000)*1000,pe=Math.round(A_*.2/1000)*1000;q='Valore della produzione '+E(A_)+', costi esterni '+E(es)+', personale '+E(pe)+'. Valore aggiunto?';o=[{t:E(A_-es),ok:1},{t:E(A_-es-pe)},{t:E(A_-pe)},{t:E(es)}];x='A − costi esterni. Togliendo anche il personale ottieni il MOL.'}
+ if(t==='ni'){var n1=R(20000,150000,500),ac=pick([0,R(5000,30000,500)]),qa=R(3000,20000,100);q='Nota integrativa: netto al 1/1 '+E(n1)+', acquisti '+E(ac)+', ammortamento '+E(qa)+'. Netto al 31/12?';o=[{t:E(n1+ac-qa),ok:1},{t:E(n1+ac+qa)},{t:E(n1-qa)},{t:E(n1+ac)}];if(ac===0)o[2]={t:E(n1-2*qa)};x='Netto 1/1 + acquisti − vendite − ammortamento.'}
+ if(t==='quotaFin'){var C3=R(10000,60000,1000),p3=pick([10,12,15,20]),miss=Math.round(C3*p3/100*(.3+Math.random()*.5)/100)*100;q='Costo '+E(C3)+', fondo al 1/1 '+E(C3-miss)+', aliquota '+p3+'%. Quota dell’anno?';o=[{t:E(miss),ok:1},{t:E(r2(C3*p3/100))},{t:E(0)},{t:E(r2(miss*p3/100))}];x='Il fondo non può superare il costo: la quota è solo quello che manca.'}
+ if(t==='credNet'){var cr=R(50000,200000,100),f1=R(2000,8000,10),f2=R(2000,8000,10);q='Crediti v/clienti '+E(cr)+', fondo svalutazione '+E(f1)+', fondo rischi su crediti '+E(f2)+'. Valore in SP C.II.1?';o=[{t:E(cr-f1-f2),ok:1},{t:E(cr)},{t:E(cr-f1)},{t:E(cr+f1+f2)}];x='Si sottraggono tutti e due i fondi.'}
+ if(t==='stipMal'){var L=R(15000,40000,100),M=R(1000,4000,100),cc=R(1000,3000,10),ir=R(2000,5000,10);q='Lordo '+E(L)+', malattia per conto INPS '+E(M)+', contributi dipendente '+E(cc)+', IRPEF '+E(ir)+'. Netto?';o=[{t:E(L+M-cc-ir),ok:1},{t:E(L-cc-ir)},{t:E(L+M)},{t:E(L-M-cc-ir)}];x='La malattia si aggiunge al netto; contributi e IRPEF si tolgono.'}
+ if(!uniq(o))return qCalc2();return{q:q,o:shuffle(o),x:x}}
+function genQ(type){if(type.indexOf('t_')===0)return qTeoC(type.slice(2));if(type==='mix')type=pick(['coll','coll','var','var','tipo','calc','calc','teo','teo','teo','teo','teo']);
+ if(type==='calc')return Math.random()<.55?qCalc2():qCalc();if(type==='teo')return qTeoC();
+ return({coll:qColl,tipo:qTipo,var:qVar})[type]()}
 
 /* ============ VERIFICA SIMULATA ============ */
 var PLAN=[['acquisto'],['vendita'],['pagamento'],['incasso','versamento'],['pagamento','incasso'],['beneAcq'],['amm'],['cessione'],['insoluto','insolutoParz'],['mora','cambInt'],['perdita'],['accantonamento','soprAtt'],['retribuzioni','malattia'],['oneri','pagStip','f24'],['tfrAcc','tfrRiv','tfrLiq']];
@@ -499,7 +592,7 @@ function fmt2(v){return E(v).replace('€ ','')}
 var KEY='mastrino-v1';
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S.st))}catch(e){}}
-var S={tab:'flash',ex:'scr',cat:'all',op:null,rev:false,qt:'mix',q:null,ans:-1,ver:null,vs:{},mast:false,st:load(),qs:{ok:0,tot:0},pt:'ce',p:null,pv:{},pc:false,perr:'',ps:{ok:0,tot:0},vfc:'all',vfd:null,vfi:null,vfa:null,vfs:{ok:0,tot:0}};
+var S={tab:'flash',ex:'scr',cat:'all',op:null,rev:false,qt:'mix',q:null,ans:-1,ver:null,vs:{},mast:false,st:load(),qs:{ok:0,tot:0},pt:'ce',p:null,pv:{},pc:false,perr:'',ps:{ok:0,tot:0},vfc:'all',vfd:null,vfi:null,vfa:null,vfs:{ok:0,tot:0},qdk:{}};
 if(!S.st.scr)S.st.scr={ok:0,tot:0};
 try{var lt=localStorage.getItem(KEY+'-tab');if(lt)S.tab=lt}catch(e){}
 
@@ -822,7 +915,7 @@ function pageEs(){var h='<h2>Esercizi</h2><div class="seg" role="group"><button 
   else h+=entriesHTML(op)+'<div class="btns"><button class="btn okb" data-act="self" data-v="1">L’avevo giusta</button><button class="btn kob" data-act="self" data-v="0">Avevo sbagliato</button><button class="btn" data-act="next">Salta</button></div>';
   h+='</div>'}
  if(S.ex==='quiz'){if(!S.q)S.q=genQ(S.qt);var q=S.q;
-  h+=chips(QT,S.qt,'qt')+'<div class="card"><div class="meta"><span class="badge">'+QT[S.qt]+'</span><span class="score">'+S.qs.ok+'/'+S.qs.tot+'</span></div><p class="qtext">'+q.q+'</p><div class="opts">';
+  h+='<p class="small" style="margin:0 0 6px">Tipo di domanda</p>'+chips(QT,S.qt,'qt')+'<p class="small" style="margin:0 0 6px">Oppure un argomento solo</p>'+chips(QTC,S.qt,'qt')+'<div class="card"><div class="meta"><span class="badge">'+(q.c?QTC['t_'+q.c]:(QT[S.qt]||QTC[S.qt]))+'</span><span class="score">'+S.qs.ok+'/'+S.qs.tot+'</span></div><p class="qtext">'+q.q+'</p><div class="opts">';
   q.o.forEach(function(o,i){var c='';if(S.ans>=0){if(o.ok)c=' good';else if(i===S.ans)c=' bad'}h+='<button class="opt'+c+'" data-act="ans" data-v="'+i+'"'+(S.ans>=0?' disabled':'')+'>'+o.t+'</button>'});
   h+='</div>';if(S.ans>=0){var ok=q.o[S.ans].ok;h+='<div class="fb '+(ok?'ok':'ko')+'"><b>'+(ok?'Giusto.':'No.')+'</b>'+(q.x||'')+'</div>'+(q.xh?'<div class="small" style="margin-top:8px">Scrittura completa:</div>'+q.xh:'')+'<div class="btns"><button class="btn pri" data-act="nq">Prossima</button></div>'}
   h+='</div>'}
@@ -870,6 +963,12 @@ document.addEventListener('toggle',function(ev){var d=ev.target;if(d.classList&&
 document.addEventListener('input',function(ev){if(ev.target.hasAttribute&&ev.target.hasAttribute('data-pf')){S.pv[ev.target.getAttribute('data-pf')]=ev.target.value;var pe=document.getElementById('perr');if(pe){pe.remove();S.perr=''}return}
  if(ev.target.id==='q'){S.cq=ev.target.value;$('#clist').innerHTML=contiList(S.cq)}});
 
+document.getElementById('upd').addEventListener('click',function(){var b=this;b.disabled=true;b.textContent='Aggiorno…';
+ var jobs=[];
+ try{if('caches' in window)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('mastrino')===0}).map(function(k){return caches.delete(k)}))}))}catch(e){}
+ try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistration().then(function(r){if(r)return r.unregister()}))}catch(e){}
+ Promise.all(jobs).catch(function(){}).then(function(){location.replace(location.pathname+'?r='+Date.now())})});
+try{if(/[?&]r=\d+/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
 render();
 if(document.querySelector('link[rel="manifest"]')&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 window.__mastrino={A:A,G:G,GEN:GEN,genQ:genQ,genVer:genVer,varOf:varOf,P:P,VF:VF,parseNum:parseNum,fieldOk:fieldOk};
